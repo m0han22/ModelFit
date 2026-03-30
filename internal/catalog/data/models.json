@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "id": "llama-3.2-3b",
+      "family": "llama",
+      "tasks": ["chat", "code"],
+      "params_b": 3.0,
+      "context_window": 131072,
+      "ollama_name": "llama3.2:3b",
+      "quality_score": 7.0,
+      "speed_score": 8.5,
+      "min_ram_bytes": 8589934592,
+      "cpu_ok": true
+    },
+    {
+      "id": "llama-3.1-8b",
+      "family": "llama",
+      "tasks": ["chat", "code"],
+      "params_b": 8.0,
+      "context_window": 131072,
+      "ollama_name": "llama3.1:8b",
+      "quality_score": 8.0,
+      "speed_score": 7.0,
+      "min_ram_bytes": 17179869184,
+      "cpu_ok": false
+    },
+    {
+      "id": "mistral-7b",
+      "family": "mistral",
+      "tasks": ["chat", "code"],
+      "params_b": 7.0,
+      "context_window": 32768,
+      "ollama_name": "mistral:7b",
+      "quality_score": 7.5,
+      "speed_score": 7.5,
+      "min_ram_bytes": 17179869184,
+      "cpu_ok": false
+    },
+    {
+      "id": "phi3-mini",
+      "family": "phi",
+      "tasks": ["chat", "code"],
+      "params_b": 3.8,
+      "context_window": 131072,
+      "ollama_name": "phi3:mini",
+      "quality_score": 6.5,
+      "speed_score": 8.0,
+      "min_ram_bytes": 8589934592,
+      "cpu_ok": true
+    }
+  ]
+}

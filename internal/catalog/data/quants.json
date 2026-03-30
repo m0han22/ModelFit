@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "derivation": "Estimated GPU VRAM (GiB) ≈ params_b × gib_per_param_b. Values are heuristics for ranking, not exact VRAM.",
+  "tiers": [
+    {
+      "id": "Q4_K_M",
+      "gib_per_param_b": 0.55,
+      "notes": "Typical Q4_K_M footprint order-of-magnitude for local inference."
+    },
+    {
+      "id": "Q5_K_M",
+      "gib_per_param_b": 0.7,
+      "notes": "Between Q4 and Q8 heuristically."
+    },
+    {
+      "id": "Q8_0",
+      "gib_per_param_b": 1.0,
+      "notes": "~1 GiB per billion params (rough)."
+    },
+    {
+      "id": "F16",
+      "gib_per_param_b": 2.0,
+      "notes": "FP16-style upper bound heuristic for fit checks."
+    }
+  ]
+}

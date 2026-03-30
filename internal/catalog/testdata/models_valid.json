@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "id": "test-1b",
+      "family": "test",
+      "tasks": ["chat"],
+      "params_b": 1.0,
+      "context_window": 4096,
+      "ollama_name": "test:1b"
+    }
+  ]
+}

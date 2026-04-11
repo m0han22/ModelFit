@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"modelpilot/internal/catalog"
+	"modelfit/internal/catalog"
 )
 
 func TestEstimatedVRAMGiBPure_golden(t *testing.T) {

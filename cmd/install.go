@@ -6,8 +6,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"modelpilot/internal/catalog"
-	"modelpilot/internal/execpath"
+	"modelfit/internal/catalog"
+	"modelfit/internal/execpath"
 )
 
 var installCmd = &cobra.Command{

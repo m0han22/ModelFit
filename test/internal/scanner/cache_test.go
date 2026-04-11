@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"modelpilot/internal/scanner"
+	"modelfit/internal/scanner"
 )
 
 func TestWriteReadHardwareReport_atomic(t *testing.T) {

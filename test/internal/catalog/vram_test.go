@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"modelpilot/internal/catalog"
+	"modelfit/internal/catalog"
 )
 
 func TestEstimatedVRAMGiB_knownTiers(t *testing.T) {

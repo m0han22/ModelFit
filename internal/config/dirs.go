@@ -29,8 +29,8 @@ func EnsureDataDir(dir string) (string, error) {
 // ConfigDir returns the application data directory used for config and cache files.
 //
 // Resolution:
-//   - If XDG_CONFIG_HOME is set and non-empty (after trim), returns filepath.Join(expanded, "modelpilot").
-//   - Otherwise returns filepath.Join(os.UserHomeDir(), ".modelpilot").
+//   - If XDG_CONFIG_HOME is set and non-empty (after trim), returns filepath.Join(expanded, "modelfit").
+//   - Otherwise returns filepath.Join(os.UserHomeDir(), ".modelfit").
 //
 // XDG_CONFIG_HOME may use a leading "~" or "~/", which are expanded with the current user's home.
 // The result is suitable as Config.DataDir: config.yaml and hardware.json live in this single tree.
@@ -40,13 +40,13 @@ func ConfigDir() (string, error) {
 		if err != nil {
 			return "", err
 		}
-		return filepath.Join(expanded, "modelpilot"), nil
+		return filepath.Join(expanded, "modelfit"), nil
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(home, ".modelpilot"), nil
+	return filepath.Join(home, ".modelfit"), nil
 }
 
 func expandHome(p string) (string, error) {

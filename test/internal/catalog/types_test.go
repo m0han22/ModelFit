@@ -3,7 +3,7 @@ package catalog_test
 import (
 	"testing"
 
-	"modelpilot/internal/catalog"
+	"modelfit/internal/catalog"
 )
 
 func TestLoadEmbedded_modelsAndQuants(t *testing.T) {

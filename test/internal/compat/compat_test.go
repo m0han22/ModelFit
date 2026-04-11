@@ -3,9 +3,9 @@ package compat_test
 import (
 	"testing"
 
-	"modelpilot/internal/catalog"
-	"modelpilot/internal/compat"
-	"modelpilot/internal/scanner"
+	"modelfit/internal/catalog"
+	"modelfit/internal/compat"
+	"modelfit/internal/scanner"
 )
 
 func TestEvaluate_fitsGPU(t *testing.T) {

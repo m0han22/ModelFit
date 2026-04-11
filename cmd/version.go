@@ -7,7 +7,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// Version is set at link time, e.g. -ldflags "-X modelpilot/cmd.Version=0.1.0".
+// Version is set at link time, e.g. -ldflags "-X modelfit/cmd.Version=0.1.0".
 var Version = "dev"
 
 // Commit is set at link time, e.g. git short SHA, or remains "unknown".

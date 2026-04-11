@@ -6,7 +6,7 @@ import (
 	"context"
 	"os/exec"
 
-	"modelpilot/internal/execpath"
+	"modelfit/internal/execpath"
 )
 
 // detectDarwinDisplays runs system_profiler SPDisplaysDataType -json (argv-only, no shell).

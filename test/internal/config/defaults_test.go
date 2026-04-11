@@ -3,7 +3,7 @@ package config_test
 import (
 	"testing"
 
-	"modelpilot/internal/config"
+	"modelfit/internal/config"
 )
 
 func TestDefault_embeddedScalars(t *testing.T) {

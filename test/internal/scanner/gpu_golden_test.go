@@ -4,7 +4,7 @@ import (
 	"embed"
 	"testing"
 
-	"modelpilot/internal/scanner"
+	"modelfit/internal/scanner"
 )
 
 //go:embed testdata/*

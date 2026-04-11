@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"modelpilot/internal/config"
+	"modelfit/internal/config"
 )
 
 func TestConfigDir_XDG(t *testing.T) {
@@ -16,7 +16,7 @@ func TestConfigDir_XDG(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := filepath.Join(root, "modelpilot")
+	want := filepath.Join(root, "modelfit")
 	if got != want {
 		t.Fatalf("ConfigDir() = %q, want %q", got, want)
 	}
@@ -31,7 +31,7 @@ func TestConfigDir_XDG_tildeExpansion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := filepath.Join(home, "xdg", "modelpilot")
+	want := filepath.Join(home, "xdg", "modelfit")
 	if got != want {
 		t.Fatalf("ConfigDir() = %q, want %q", got, want)
 	}

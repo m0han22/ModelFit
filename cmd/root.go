@@ -5,7 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"modelpilot/internal/config"
+	"modelfit/internal/config"
 )
 
 // JSON, when true, requests machine-readable JSON output for all commands.
@@ -24,7 +24,7 @@ var AppCfg *config.Config
 var rootCmd = &cobra.Command{
 	Use:   "modelfit",
 	Short: "Find the best AI models for your hardware",
-	Long: `ModelFit scans your system, checks your CPU, RAM, and GPU, 
+	Long: `modelfit scans your system, checks your CPU, RAM, and GPU,
 and recommends local AI models with optimal quantization settings.
 It also helps you install and run models with Ollama or other local runtimes.`,
 }
@@ -38,7 +38,7 @@ func init() {
 	rootCmd.PersistentPreRunE = persistentPreRun
 }
 
-// OllamaInsecureTLSEffective is true when TLS verify should be skipped (flag, or config ollama_insecure_tls, or MODELPILOT_OLLAMA_INSECURE_TLS).
+// OllamaInsecureTLSEffective is true when TLS verify should be skipped (flag, or config ollama_insecure_tls, or MODELFIT_OLLAMA_INSECURE_TLS).
 func OllamaInsecureTLSEffective() bool {
 	if ollamaInsecureTLS {
 		return true

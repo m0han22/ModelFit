@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"modelpilot/internal/scanner"
+	"modelfit/internal/scanner"
 )
 
 func TestHardwareReport_JSON_roundTrip(t *testing.T) {

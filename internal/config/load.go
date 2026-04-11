@@ -8,7 +8,7 @@ import (
 	"github.com/spf13/viper"
 )
 
-const envPrefix = "MODELPILOT"
+const envPrefix = "MODELFIT"
 
 // Viper / YAML / env keys (match defaults.json field names).
 const (
@@ -33,7 +33,7 @@ func Load() (*Config, error) {
 func MustLoad() *Config {
 	cfg, err := Load()
 	if err != nil {
-		panic(fmt.Sprintf("modelpilot/internal/config: MustLoad: %v", err))
+		panic(fmt.Sprintf("modelfit/internal/config: MustLoad: %v", err))
 	}
 	return cfg
 }

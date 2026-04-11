@@ -1,4 +1,4 @@
-// Package benchoverrides loads optional per-model score overrides from ~/.modelpilot/bench_overrides.json.
+// Package benchoverrides loads optional per-model score overrides from ~/.modelfit/bench_overrides.json.
 package benchoverrides
 
 import (
@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"modelpilot/internal/catalog"
+	"modelfit/internal/catalog"
 )
 
 // MaxFileBytes caps override file size (defense against huge JSON).

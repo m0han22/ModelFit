@@ -3,7 +3,7 @@ package catalog_test
 import (
 	"testing"
 
-	"modelpilot/internal/catalog"
+	"modelfit/internal/catalog"
 )
 
 func TestValidOllamaName(t *testing.T) {

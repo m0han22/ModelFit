@@ -4,12 +4,12 @@ import (
 	"path/filepath"
 	"testing"
 
-	"modelpilot/internal/config"
+	"modelfit/internal/config"
 )
 
 func TestEnsureDataDir_createsWith0700(t *testing.T) {
 	root := t.TempDir()
-	nested := filepath.Join(root, "a", "b", "modelpilot")
+	nested := filepath.Join(root, "a", "b", "modelfit")
 	abs, err := config.EnsureDataDir(nested)
 	if err != nil {
 		t.Fatal(err)

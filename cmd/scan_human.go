@@ -9,7 +9,7 @@ import (
 	"github.com/fatih/color"
 	"github.com/olekukonko/tablewriter"
 
-	"modelpilot/internal/scanner"
+	"modelfit/internal/scanner"
 )
 
 // writeScanHuman prints a plain, label-oriented summary (no tablewriter).

@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"sort"
 
-	"modelpilot/internal/catalog"
-	"modelpilot/internal/compat"
-	"modelpilot/internal/scanner"
+	"modelfit/internal/catalog"
+	"modelfit/internal/compat"
+	"modelfit/internal/scanner"
 )
 
 // PickResult is the outcome of choosing a tier for one model.

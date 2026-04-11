@@ -1,4 +1,4 @@
-module modelpilot
+module modelfit
 
 go 1.24.0
 

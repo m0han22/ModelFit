@@ -3,8 +3,8 @@ package rank_test
 import (
 	"testing"
 
-	"modelpilot/internal/catalog"
-	"modelpilot/internal/rank"
+	"modelfit/internal/catalog"
+	"modelfit/internal/rank"
 )
 
 func TestScore_missingScoresUseDefaults(t *testing.T) {

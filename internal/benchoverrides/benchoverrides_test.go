@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"modelpilot/internal/catalog"
+	"modelfit/internal/catalog"
 )
 
 func TestLoad_missing(t *testing.T) {

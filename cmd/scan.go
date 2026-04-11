@@ -8,7 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"modelpilot/internal/scanner"
+	"modelfit/internal/scanner"
 )
 
 var scanRefresh bool

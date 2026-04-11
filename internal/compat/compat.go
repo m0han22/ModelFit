@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"math"
 
-	"modelpilot/internal/catalog"
-	"modelpilot/internal/scanner"
+	"modelfit/internal/catalog"
+	"modelfit/internal/scanner"
 )
 
 const bytesPerGiB = 1024 * 1024 * 1024

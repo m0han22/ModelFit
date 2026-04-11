@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"modelpilot/internal/config"
+	"modelfit/internal/config"
 )
 
 func TestLoadFrom_missingFile_usesEmbeddedDefaults(t *testing.T) {
@@ -52,8 +52,8 @@ func TestLoadFrom_yamlOverrides(t *testing.T) {
 
 func TestLoadFrom_envOverrides(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("MODELPILOT_RESERVE_GB", "4")
-	t.Setenv("MODELPILOT_OLLAMA_HOST", "http://env:11434")
+	t.Setenv("MODELFIT_RESERVE_GB", "4")
+	t.Setenv("MODELFIT_OLLAMA_HOST", "http://env:11434")
 
 	cfg, err := config.LoadFrom(dir)
 	if err != nil {
@@ -74,7 +74,7 @@ func TestLoadFrom_precedence_envOverridesFile(t *testing.T) {
 	if err := os.WriteFile(path, []byte("ollama_host: http://from-file:11434\nreserve_gb: 1.0\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("MODELPILOT_OLLAMA_HOST", "http://from-env:11434")
+	t.Setenv("MODELFIT_OLLAMA_HOST", "http://from-env:11434")
 
 	cfg, err := config.LoadFrom(dir)
 	if err != nil {

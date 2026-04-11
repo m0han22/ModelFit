@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"modelpilot/internal/ollama"
+	"modelfit/internal/ollama"
 )
 
 func TestWarnIfInsecureHTTP(t *testing.T) {

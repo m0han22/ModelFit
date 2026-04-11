@@ -13,12 +13,12 @@ import (
 	"github.com/olekukonko/tablewriter"
 	"github.com/spf13/cobra"
 
-	"modelpilot/internal/benchoverrides"
-	"modelpilot/internal/catalog"
-	"modelpilot/internal/ollama"
-	"modelpilot/internal/quant"
-	"modelpilot/internal/rank"
-	"modelpilot/internal/scanner"
+	"modelfit/internal/benchoverrides"
+	"modelfit/internal/catalog"
+	"modelfit/internal/ollama"
+	"modelfit/internal/quant"
+	"modelfit/internal/rank"
+	"modelfit/internal/scanner"
 )
 
 var findTask string

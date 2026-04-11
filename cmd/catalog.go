@@ -5,7 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"modelpilot/internal/catalog"
+	"modelfit/internal/catalog"
 )
 
 var (

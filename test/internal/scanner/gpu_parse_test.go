@@ -3,7 +3,7 @@ package scanner_test
 import (
 	"testing"
 
-	"modelpilot/internal/scanner"
+	"modelfit/internal/scanner"
 )
 
 func TestParseNvidiaSMIOutput(t *testing.T) {

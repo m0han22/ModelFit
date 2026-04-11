@@ -6,7 +6,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"modelpilot/internal/catalog"
+	"modelfit/internal/catalog"
 )
 
 func TestOpenDefault_GetModel(t *testing.T) {

@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"modelpilot/internal/execpath"
+	"modelfit/internal/execpath"
 )
 
 // detectNVIDIA runs nvidia-smi with a fixed argv (no shell). On failure or missing binary it returns (nil, nil).

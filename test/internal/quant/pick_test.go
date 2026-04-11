@@ -3,9 +3,9 @@ package quant_test
 import (
 	"testing"
 
-	"modelpilot/internal/catalog"
-	"modelpilot/internal/quant"
-	"modelpilot/internal/scanner"
+	"modelfit/internal/catalog"
+	"modelfit/internal/quant"
+	"modelfit/internal/scanner"
 )
 
 func TestPickBestTier_fitsLargestThatFits(t *testing.T) {

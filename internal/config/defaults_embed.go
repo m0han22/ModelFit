@@ -19,7 +19,7 @@ var embeddedScalars Config
 func init() {
 	var f defaultsFile
 	if err := json.Unmarshal(defaultsJSON, &f); err != nil {
-		panic("modelpilot/internal/config: invalid defaults.json: " + err.Error())
+		panic("modelfit/internal/config: invalid defaults.json: " + err.Error())
 	}
 	embeddedScalars = Config{
 		OllamaHost:  f.OllamaHost,

@@ -27,7 +27,7 @@ type Config struct {
 	// OllamaInsecureTLS disables TLS verification for HTTPS Ollama API calls (use only on trusted networks).
 	OllamaInsecureTLS bool
 
-	// DataDir is the application directory, typically ~/.modelpilot or XDG-based.
+	// DataDir is the application directory, typically ~/.modelfit or XDG-based.
 	DataDir string
 
 	// ConfigFilePath is the optional YAML file: filepath.Join(DataDir, ConfigFileName).

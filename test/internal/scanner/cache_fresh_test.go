@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"modelpilot/internal/scanner"
+	"modelfit/internal/scanner"
 )
 
 func TestCacheFreshEnough(t *testing.T) {

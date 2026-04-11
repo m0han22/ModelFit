@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"modelpilot/internal/scanner"
+	"modelfit/internal/scanner"
 )
 
 func TestFormatBytesGiB(t *testing.T) {

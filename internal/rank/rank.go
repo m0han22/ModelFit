@@ -5,7 +5,7 @@ import (
 	"math"
 	"sort"
 
-	"modelpilot/internal/catalog"
+	"modelfit/internal/catalog"
 )
 
 // Default subjective scale for catalog quality_score / speed_score (see README).

@@ -3,13 +3,13 @@ package cmd
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"strings"
 
-	"github.com/fatih/color"
-	"github.com/olekukonko/tablewriter"
 	"github.com/spf13/cobra"
 
 	"modelpilot/internal/catalog"
+	"modelpilot/internal/tui"
 )
 
 var searchCmd = &cobra.Command{
@@ -47,15 +47,28 @@ func runSearch(cmd *cobra.Command, args []string) error {
 		fmt.Fprintln(cmd.OutOrStdout(), "No matches.")
 		return nil
 	}
-	cyan := color.New(color.FgCyan).SprintFunc()
-	fmt.Fprintf(cmd.OutOrStdout(), "Query %s — %d match(es)\n\n", cyan(args[0]), len(hits))
-	table := tablewriter.NewWriter(cmd.OutOrStdout())
-	table.SetHeader([]string{"ID", "Family", "Ollama", "Tasks"})
-	table.SetBorder(false)
+	mode := RenderMode()
+	theme := tui.ApplyGlobalStyle(mode, NoColor)
+	rows := make([]tui.SearchRow, 0, len(hits))
 	for _, m := range hits {
-		table.Append([]string{m.ID, m.Family, m.OllamaName, strings.Join(m.Tasks, ",")})
+		rows = append(rows, tui.SearchRow{
+			ID:         m.ID,
+			Family:     m.Family,
+			OllamaName: m.OllamaName,
+			Tasks:      m.Tasks,
+		})
 	}
-	table.Render()
+	if mode == tui.ModeTUI {
+		res, err := tui.RunSearch(args[0], rows)
+		if err != nil {
+			return err
+		}
+		if res.InstallRequested && res.OllamaName != "" {
+			return runTUIInstall(res.OllamaName)
+		}
+		return nil
+	}
+	_, _ = io.WriteString(cmd.OutOrStdout(), tui.RenderSearchStatic(theme, args[0], rows))
 	return nil
 }
 

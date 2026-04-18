@@ -1,0 +1,5 @@
+{
+  "ollama_host": "http://127.0.0.1:11434",
+  "reserve_gb": 2.0,
+  "default_task": ""
+}

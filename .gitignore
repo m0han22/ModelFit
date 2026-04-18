@@ -1,0 +1,8 @@
+/modelfit
+/modelpilot
+/modelfit.exe
+/modelpilot.exe
+*.test
+*.out
+coverage.*
+.DS_Store

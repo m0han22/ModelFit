@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "derivation": "test fixture",
+  "tiers": [
+    {
+      "id": "Q4_K_M",
+      "gib_per_param_b": 0.55,
+      "notes": "test"
+    }
+  ]
+}

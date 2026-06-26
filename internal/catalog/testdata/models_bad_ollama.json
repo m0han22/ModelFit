@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "id": "bad",
+      "family": "f",
+      "tasks": [],
+      "params_b": 1.0,
+      "context_window": 4096,
+      "ollama_name": "evil ; rm -rf /"
+    }
+  ]
+}

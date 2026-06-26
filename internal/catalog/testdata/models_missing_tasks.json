@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "id": "x",
+      "family": "f",
+      "params_b": 1.0,
+      "context_window": 4096,
+      "ollama_name": "x:y"
+    }
+  ]
+}

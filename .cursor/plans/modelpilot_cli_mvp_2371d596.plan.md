@@ -1,15 +1,15 @@
 ---
-name: ModelPilot CLI MVP
-overview: "Greenfield Go CLI: hardware scan (cached, override-friendly) + split catalog/quants + compatibility/ranking + Ollama API + pull, with Viper config, polished tables/color, and global --json. Binary/module: **modelpilot**."
+name: modelfit CLI MVP
+overview: "Greenfield Go CLI: hardware scan (cached, override-friendly) + split catalog/quants + compatibility/ranking + Ollama API + pull, with Viper config, polished tables/color, and global --json. Binary/module: **modelfit**."
 todos:
   - id: scaffold
-    content: go mod init modelpilot; main.go + cmd/ (Cobra root/subcommands); version via -ldflags; global persistent --json
+    content: go mod init modelfit; main.go + cmd/ (Cobra root/subcommands); version via -ldflags; global persistent --json
     status: pending
   - id: config
-    content: "internal/config: Viper + XDG/~/.modelpilot (cache path, VRAM reserve, Ollama host); embed defaults"
+    content: "internal/config: Viper + XDG/~/.modelfit (cache path, VRAM reserve, Ollama host); embed defaults"
     status: pending
   - id: scanner
-    content: "internal/scanner: gopsutil; NVIDIA + Apple Silicon first-class; --vram-override; cache ~/.modelpilot/hardware.json + scan --refresh"
+    content: "internal/scanner: gopsutil; NVIDIA + Apple Silicon first-class; --vram-override; cache ~/.modelfit/hardware.json + scan --refresh"
     status: pending
   - id: catalog
     content: data/models.json + data/quants.json + embed.FS; internal/catalog; VRAM from params × quant table; --catalog override
@@ -32,12 +32,12 @@ todos:
 isProject: false
 ---
 
-# ModelPilot (ModelFit vision) — implementation plan
+# modelfit — implementation plan
 
 ## Scope and naming
 
-- **Module / binary**: `modelpilot` (commands: `modelpilot scan`, `modelpilot find`, …).
-- **Repo folder**: Rename to `modelpilot` when ready so `go mod init` and docs stay consistent.
+- **Module / binary**: `modelfit` (commands: `modelfit scan`, `modelfit find`, …).
+- **Repo folder**: Rename to `modelfit` when ready so `go mod init` and docs stay consistent.
 
 ## Tech stack
 
@@ -45,7 +45,7 @@ isProject: false
 | Concern            | Choice                                                                                            |
 | ------------------ | ------------------------------------------------------------------------------------------------- |
 | CLI                | [spf13/cobra](https://github.com/spf13/cobra)                                                     |
-| Config             | [spf13/viper](https://github.com/spf13/viper) — pairs with Cobra; XDG/`~/.modelpilot`             |
+| Config             | [spf13/viper](https://github.com/spf13/viper) — pairs with Cobra; XDG/`~/.modelfit`             |
 | Hardware           | [shirou/gopsutil](https://github.com/shirou/gopsutil) + OS-specific GPU detection                 |
 | Terminal UX        | [fatih/color](https://github.com/fatih/color) — compatibility hints (green/yellow/red)            |
 | Tables             | [olekukonko/tablewriter](https://github.com/olekukonko/tablewriter) — aligned output              |
@@ -54,12 +54,12 @@ isProject: false
 
 ## Cobra / repo layout (idiomatic)
 
-Avoid `cmd/modelpilot/main.go` **and** a parallel `internal/cmd/` for Cobra — that splits responsibility awkwardly.
+Avoid `cmd/modelfit/main.go` **and** a parallel `internal/cmd/` for Cobra — that splits responsibility awkwardly.
 
 **Use**: thin `main.go` at module root + `**cmd/**` package for all Cobra wiring (`root.go`, `scan.go`, `find.go`, …). Business logic stays under `**internal/**`.
 
 ```
-modelpilot/
+modelfit/
   main.go                         # cobra.Execute() only (~5 lines)
   cmd/
     root.go                       # root + persistent flags (--json, config path)
@@ -90,15 +90,15 @@ modelpilot/
 
 ## Config layer (`internal/config`)
 
-Early `~/.modelpilot/` (or XDG config dir) for:
+Early `~/.modelfit/` (or XDG config dir) for:
 
-- **Cached hardware**: `hardware.json` + timestamp; refresh policy (e.g. 24h) or `modelpilot scan --refresh`.
+- **Cached hardware**: `hardware.json` + timestamp; refresh policy (e.g. 24h) or `modelfit scan --refresh`.
 - **Preferences**: default VRAM **reserve** headroom (e.g. `--reserve-gb`), default task, units if needed later.
 - **Ollama**: base URL (default `http://127.0.0.1:11434`) for users with remote Ollama.
 
 Viper: config file optional; env vars and flags can override.
 
-**Security (filesystem)**: create `~/.modelpilot/` with **0700**; write config/cache files with **0600**. On load, **warn** if existing files are world-readable. **Do not** store API keys or tokens in the config file — use **environment variables** only (e.g. future `MODELPILOT_HF_TOKEN`); document this pattern and optionally detect key-like strings in YAML and warn.
+**Security (filesystem)**: create `~/.modelfit/` with **0700**; write config/cache files with **0600**. On load, **warn** if existing files are world-readable. **Do not** store API keys or tokens in the config file — use **environment variables** only (e.g. future `MODELFIT_HF_TOKEN`); document this pattern and optionally detect key-like strings in YAML and warn.
 
 ## GPU / VRAM strategy (MVP realism)
 
@@ -121,7 +121,7 @@ Viper: config file optional; env vars and flags can override.
 
 **Ranking scores**: static `quality_score` / `speed_score` in data are **curated and subjective** for MVP. README must state this clearly.
 
-**Bench overrides (design now, implement with `bench`)**: schema or sidecar (e.g. `~/.modelpilot/bench-results.json`) so `**modelpilot bench` results can override** catalog static scores per model/instance when present.
+**Bench overrides (design now, implement with `bench`)**: schema or sidecar (e.g. `~/.modelfit/bench-results.json`) so `**modelfit bench` results can override** catalog static scores per model/instance when present.
 
 Embed both JSON files with `embed.FS`; `--catalog` / `--quants` (or single `--data-dir`) override for power users.
 
@@ -130,14 +130,14 @@ Embed both JSON files with `embed.FS`; `--catalog` / `--quants` (or single `--da
 ## Global CLI behavior
 
 - **Persistent `--json**` on the **root** command so every subcommand can emit machine-readable output without per-command duplication.
-- `**modelpilot version**`: print version + optional git commit via **build flags**:
-`go build -ldflags "-X github.com/you/modelpilot/cmd.version=0.1.0 -X github.com/you/modelpilot/cmd.commit=$(git rev-parse --short HEAD)"`  
+- `**modelfit version**`: print version + optional git commit via **build flags**:
+`go build -ldflags "-X github.com/you/modelfit/cmd.version=0.1.0 -X github.com/you/modelfit/cmd.commit=$(git rev-parse --short HEAD)"`  
 (adjust import path to match `go.mod`.)
 
 ## Hardware scan cache
 
-- Default: reuse cached scan from `~/.modelpilot/hardware.json` for fast `find` (avoid cold `nvidia-smi` every time).
-- `**modelpilot scan --refresh**`: force rescan and rewrite cache.
+- Default: reuse cached scan from `~/.modelfit/hardware.json` for fast `find` (avoid cold `nvidia-smi` every time).
+- `**modelfit scan --refresh**`: force rescan and rewrite cache.
 - Document TTL (e.g. 24h) or “cache until refresh” in README.
 
 ## Ollama: API + pull (day one)
@@ -149,13 +149,13 @@ Embed both JSON files with `embed.FS`; `--catalog` / `--quants` (or single `--da
 
 ## MVP features (implement in order)
 
-### 1. `modelpilot scan` / `modelpilot version`
+### 1. `modelfit scan` / `modelfit version`
 
 - CPU, cores, RAM; GPU list with VRAM where known; CUDA/Metal flags as in original plan.
 - Cache + `--refresh`; `--vram-override`.
 - Human: **tablewriter** + **color** for warnings; `--json`: stable structs.
 
-### 2. `modelpilot find` (+ `--task`)
+### 2. `modelfit find` (+ `--task`)
 
 - Filter catalog; compat using computed VRAM + reserve + RAM; rank with `0.5*quality + 0.3*speed + 0.2*fit`.
 - Merge **installed** state from Ollama tags when API reachable.
@@ -165,11 +165,11 @@ Embed both JSON files with `embed.FS`; `--catalog` / `--quants` (or single `--da
 
 - Largest quant tier that fits (from `quants.json` + headroom); else CPU-only warning; tok/s placeholder until speed tables/`bench`.
 
-### 4. `modelpilot install <name>`
+### 4. `modelfit install <name>`
 
 - `ollama pull`; map catalog id → `ollama_name` when applicable.
 
-### 5. `modelpilot search` (MVP)
+### 5. `modelfit search` (MVP)
 
 - Local substring/tag search over embedded catalog (HF later).
 
@@ -184,7 +184,7 @@ Embed both JSON files with `embed.FS`; `--catalog` / `--quants` (or single `--da
 5. `bench` — real timings; **write overrides** for ranking.
 6. Hugging Face — `internal/hf`.
 
-## Killer feature: `modelpilot run` (later)
+## Killer feature: `modelfit run` (later)
 
 Unchanged: depends on Ollama env/version matrix; MVP = docs + static hints.
 

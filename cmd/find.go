@@ -6,19 +6,19 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"strconv"
+	"os/exec"
 	"strings"
 
-	"github.com/fatih/color"
-	"github.com/olekukonko/tablewriter"
 	"github.com/spf13/cobra"
 
 	"modelfit/internal/benchoverrides"
 	"modelfit/internal/catalog"
+	"modelfit/internal/execpath"
 	"modelfit/internal/ollama"
 	"modelfit/internal/quant"
 	"modelfit/internal/rank"
 	"modelfit/internal/scanner"
+	"modelfit/internal/tui"
 )
 
 var findTask string
@@ -40,6 +40,7 @@ type findRowMeta struct {
 	gpuFit    bool
 	cpuOnly   bool
 	installed bool
+	model     catalog.Model
 }
 
 func runFind(cmd *cobra.Command, _ []string) error {
@@ -61,25 +62,72 @@ func runFind(cmd *cobra.Command, _ []string) error {
 	} else {
 		models = AppCatalog.ModelsByTask(task)
 	}
-	if len(models) == 0 {
-		if JSON {
-			return json.NewEncoder(cmd.OutOrStdout()).Encode(findJSONOut{
-				Task: task,
-				Rows: nil,
-			})
+
+	if JSON {
+		if len(models) == 0 {
+			return json.NewEncoder(cmd.OutOrStdout()).Encode(findJSONOut{Task: task})
 		}
+		ranked, meta, tagsErr, insecureTLS, benchPresent, hwLoaded, err := computeRanking(models)
+		if err != nil {
+			return err
+		}
+		return writeFindJSON(cmd, findJSONOut{
+			Task:                      task,
+			OllamaHost:                AppCfg.OllamaHost,
+			OllamaTagsErr:             errStr(tagsErr),
+			OllamaInsecureTLS:         insecureTLS,
+			BenchOverridesFilePresent: benchPresent,
+			HardwareLoaded:            hwLoaded,
+			Rows:                      buildFindRows(ranked, meta),
+		})
+	}
+
+	if len(models) == 0 {
 		fmt.Fprintln(cmd.OutOrStdout(), "No catalog models match this task filter.")
 		return nil
 	}
 
+	mode := RenderMode()
+	theme := tui.ApplyGlobalStyle(mode, NoColor)
+
+	if mode == tui.ModeTUI {
+		loader := func(ctx context.Context) ([]tui.FindRow, error) {
+			ranked, meta, tagsErr, _, _, _, err := computeRanking(models)
+			if err != nil {
+				return nil, err
+			}
+			if tagsErr != nil {
+				fmt.Fprintf(os.Stderr, "ollama /api/tags unavailable: %s\n", tagsErr.Error())
+			}
+			return buildTUIFindRows(ranked, meta), nil
+		}
+		res, err := tui.RunFind(task, loader)
+		if err != nil {
+			return err
+		}
+		if res.InstallRequested && res.OllamaName != "" {
+			return runTUIInstall(res.OllamaName)
+		}
+		return nil
+	}
+
+	ranked, meta, tagsErr, _, _, _, err := computeRanking(models)
+	if err != nil {
+		return err
+	}
+	rows := buildTUIFindRows(ranked, meta)
+	_, _ = io.WriteString(cmd.OutOrStdout(), tui.RenderFindStatic(theme, task, rows, tagsErr))
+	return nil
+}
+
+func computeRanking(models []catalog.Model) ([]rank.Ranked, map[string]findRowMeta, error, bool, bool, bool, error) {
 	hw, err := scanner.ReadHardwareReport(AppCfg.HardwareCachePath)
 	if err != nil {
 		hw = nil
 	}
-
 	bo, err := benchoverrides.Load(AppCfg.BenchOverridesPath())
 	if err != nil {
-		return err
+		return nil, nil, nil, false, false, false, err
 	}
 	_, benchStatErr := os.Stat(AppCfg.BenchOverridesPath())
 	benchFilePresent := benchStatErr == nil
@@ -88,19 +136,18 @@ func runFind(cmd *cobra.Command, _ []string) error {
 	ollama.WarnIfInsecureHTTP(os.Stderr, AppCfg.OllamaHost)
 	insecureTLS := OllamaInsecureTLSEffective()
 	if insecureTLS {
-		_, _ = fmt.Fprintln(os.Stderr, "warning: skipping TLS certificate verification for Ollama API (HTTPS)")
+		fmt.Fprintln(os.Stderr, "warning: skipping TLS certificate verification for Ollama API (HTTPS)")
 	}
 	hc := ollama.NewHTTPClient(insecureTLS)
 	tagNames, tagsErr := ollama.ListTagNames(ctx, AppCfg.OllamaHost, hc)
 
 	meta := make(map[string]findRowMeta, len(models))
 	cands := make([]rank.Candidate, 0, len(models))
-
 	for _, m := range models {
 		m2 := benchoverrides.Apply(m, bo)
 		pr, err := quant.PickBestTier(AppCatalog, m2, hw, AppCfg.ReserveGB)
 		if err != nil {
-			return err
+			return nil, nil, nil, false, false, false, err
 		}
 		cpuOnly := !pr.GPUFit && pr.Compat.CPUViable
 		inst := false
@@ -112,25 +159,54 @@ func runFind(cmd *cobra.Command, _ []string) error {
 			gpuFit:    pr.GPUFit,
 			cpuOnly:   cpuOnly,
 			installed: inst,
+			model:     m2,
 		}
 		cands = append(cands, rank.Candidate{Model: m2, Fit: pr.Compat.FitScore})
 	}
-
 	ranked := rank.Rank(cands, rank.DefaultWeights)
+	return ranked, meta, tagsErr, insecureTLS, benchFilePresent, hw != nil, nil
+}
 
-	if JSON {
-		return writeFindJSON(cmd, findJSONOut{
-			Task:                    task,
-			OllamaHost:              AppCfg.OllamaHost,
-			OllamaTagsErr:           errStr(tagsErr),
-			OllamaInsecureTLS:       insecureTLS,
-			BenchOverridesFilePresent: benchFilePresent,
-			HardwareLoaded:          hw != nil,
-			Rows:                    buildFindRows(ranked, meta),
+func buildTUIFindRows(ranked []rank.Ranked, meta map[string]findRowMeta) []tui.FindRow {
+	out := make([]tui.FindRow, 0, len(ranked))
+	for i, row := range ranked {
+		rm := meta[row.Model.ID]
+		out = append(out, tui.FindRow{
+			Rank:       i + 1,
+			ModelID:    row.Model.ID,
+			OllamaName: row.Model.OllamaName,
+			QuantTier:  rm.tierID,
+			FitsGPU:    rm.gpuFit,
+			CPUOnly:    rm.cpuOnly,
+			Installed:  rm.installed,
+			Score:      row.Score,
+			Family:     row.Model.Family,
+			Tasks:      row.Model.Tasks,
+			ParamsB:    row.Model.ParamsB,
+			Context:    row.Model.ContextWindow,
 		})
 	}
+	return out
+}
 
-	writeFindHuman(cmd.OutOrStdout(), task, ranked, meta, tagsErr)
+func runTUIInstall(name string) error {
+	if !catalog.ValidOllamaName(name) {
+		return fmt.Errorf("invalid ollama name %q", name)
+	}
+	ollamaBin, err := execpath.ResolveOllama()
+	if err != nil {
+		return fmt.Errorf("ollama CLI not found: %w", err)
+	}
+	if tui.StdoutIsTTY() && tui.ColorEnabled(NoColor) && !NoTUI {
+		return tui.RunInstall(ollamaBin, name)
+	}
+	c := exec.Command(ollamaBin, "pull", name)
+	c.Stdout = os.Stdout
+	c.Stderr = os.Stderr
+	c.Stdin = os.Stdin
+	if err := c.Run(); err != nil {
+		return fmt.Errorf("ollama pull: %w", err)
+	}
 	return nil
 }
 
@@ -186,52 +262,4 @@ func writeFindJSON(cmd *cobra.Command, out findJSONOut) error {
 	enc := json.NewEncoder(cmd.OutOrStdout())
 	enc.SetIndent("", "  ")
 	return enc.Encode(out)
-}
-
-func writeFindHuman(w io.Writer, task string, ranked []rank.Ranked, meta map[string]findRowMeta, tagsErr error) {
-	green := color.New(color.FgGreen).SprintFunc()
-	yellow := color.New(color.FgYellow).SprintFunc()
-	red := color.New(color.FgRed).SprintFunc()
-
-	var b strings.Builder
-	if task != "" {
-		fmt.Fprintf(&b, "Task filter: %s\n\n", task)
-	} else {
-		fmt.Fprintf(&b, "Task filter: (all models)\n\n")
-	}
-	if tagsErr != nil {
-		fmt.Fprintf(&b, "%s (installed column will be empty)\n\n", red("Ollama /api/tags unavailable: "+tagsErr.Error()))
-	}
-	_, _ = io.WriteString(w, b.String())
-
-	table := tablewriter.NewWriter(w)
-	table.SetHeader([]string{"Rank", "Model", "Ollama", "Quant", "GPU", "CPU-only", "Installed", "Score"})
-	table.SetBorder(false)
-	table.SetColumnSeparator("  ")
-	for i, row := range ranked {
-		rm := meta[row.Model.ID]
-		gpu := "no"
-		if rm.gpuFit {
-			gpu = green("yes")
-		}
-		cpu := "no"
-		if rm.cpuOnly {
-			cpu = yellow("yes")
-		}
-		ins := "no"
-		if rm.installed {
-			ins = green("yes")
-		}
-		table.Append([]string{
-			strconv.Itoa(i + 1),
-			row.Model.ID,
-			row.Model.OllamaName,
-			rm.tierID,
-			gpu,
-			cpu,
-			ins,
-			fmt.Sprintf("%.3f", row.Score),
-		})
-	}
-	table.Render()
 }

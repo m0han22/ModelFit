@@ -8,6 +8,7 @@ import (
 
 	"modelfit/internal/catalog"
 	"modelfit/internal/execpath"
+	"modelfit/internal/tui"
 )
 
 var installCmd = &cobra.Command{
@@ -37,6 +38,9 @@ func runInstall(cmd *cobra.Command, args []string) error {
 	ollamaBin, err := execpath.ResolveOllama()
 	if err != nil {
 		return fmt.Errorf("ollama CLI not found: %w", err)
+	}
+	if RenderMode() == tui.ModeTUI {
+		return tui.RunInstall(ollamaBin, name)
 	}
 	c := exec.Command(ollamaBin, "pull", name)
 	c.Stdout = cmd.OutOrStdout()
